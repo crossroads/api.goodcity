@@ -46,7 +46,6 @@ gem 'sentry-sidekiq'
 gem 'rotp'
 gem 'rubyXL'
 gem 'sidekiq', '<8'
-gem 'sidekiq-scheduler'
 gem 'state_machines-activerecord'
 gem 'traco'
 gem 'twilio-ruby'
@@ -76,6 +75,7 @@ group :development do
   gem 'capistrano-rvm'
   gem 'ed25519'      # required for capistrano to use ssh with ed25519 keys
   gem 'bcrypt_pbkdf' # required for capistrano to use ssh with ed25519 keys
+  gem 'net-ssh', '< 8' # TEMP (Ruby 3.0 phase): net-ssh 8 needs the openssl 4 gem, which does not build on Ruby 3.0
 end
 
 group :development, :test do

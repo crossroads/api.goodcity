@@ -1,4 +1,4 @@
-lock '3.19.2'
+lock "~> 3.20"
 
 set :whenever_identifier, -> { "#{fetch(:application)}_#{fetch(:stage)}" }
 
@@ -9,9 +9,6 @@ set :linked_files, %w{ config/database.yml .env }
 set :linked_dirs, %w{log tmp/pids tmp/cache}
 set :bundle_binstubs, nil
 set :rvm_ruby_version, '2.7.3'
-set :newrelic_user, Proc.new { ENV['CIRCLE_USERNAME'] || ENV['USER'] }
-
-after "deploy:updated", "newrelic:notice_deployment"
 
 namespace :deploy do
   desc 'Restart application'
