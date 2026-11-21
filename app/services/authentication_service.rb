@@ -101,10 +101,13 @@ class AuthenticationService
     # @return [String] jwt token
     #
     def generate_token(user, api_version:)
-      Token.new.generate(user_id: user.id, metadata: {
+      # Ruby 2.7 passed these keywords as the positional `params` hash (no positional argument was given),
+      # so `metadata` lands in the JWT payload itself, not in the GoodCity metadata namespace. The braces keep
+      # that exact payload on Ruby 3; moving it into `metadata:` would change every v2 token.
+      Token.new.generate({ user_id: user.id, metadata: {
         type:         Token::Types::API,
         api_version:  "v#{api_version}"
-      })
+      } })
     end
 
     #

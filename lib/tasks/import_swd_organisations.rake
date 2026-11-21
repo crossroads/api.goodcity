@@ -20,7 +20,7 @@ namespace :goodcity do
 
     success_count = error_count = 0
 
-    CSV.foreach(open(url), encoding: "UTF-16LE:UTF-8", col_sep: "\t", headers: :true, header_converters: :symbol) do |row|
+    CSV.foreach(URI.open(url), encoding: "UTF-16LE:UTF-8", col_sep: "\t", headers: :true, header_converters: :symbol) do |row|
       begin
         organisation = find_or_build_organisation(row[:gih3_id], row[:eng_name],
           row[:chi_name])

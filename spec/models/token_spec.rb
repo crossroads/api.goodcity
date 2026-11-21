@@ -24,7 +24,7 @@ describe "Token", :type => :model do
       expect(JWT).to receive(:encode) do |args, secret_key, hmac_sha_algo|
         expect(args["user_id"]).to eql("123")
       end
-      token.generate(user_id: "123")
+      token.generate({ user_id: "123" })
     end
   end
 

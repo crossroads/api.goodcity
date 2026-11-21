@@ -18,11 +18,11 @@ class OrganisationsUserBuilder
   # ------------------------
 
   def self.create(organisations_user_params)
-    OrganisationsUserBuilder.new(organisations_user_params.symbolize_keys).create!
+    OrganisationsUserBuilder.new(**organisations_user_params.symbolize_keys).create!
   end
 
   def self.update(organisations_user_id, organisations_user_params)
-    OrganisationsUserBuilder.new(organisations_user_params.symbolize_keys).update!(organisations_user_id)
+    OrganisationsUserBuilder.new(**organisations_user_params.symbolize_keys).update!(organisations_user_id)
   end
 
   # ------------------------
