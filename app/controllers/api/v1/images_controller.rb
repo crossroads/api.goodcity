@@ -87,7 +87,7 @@ module Api
       end
 
       def cloudinary_config
-        Rails.application.secrets.cloudinary
+        Rails.configuration.x.secrets.cloudinary
       end
 
       def image_params

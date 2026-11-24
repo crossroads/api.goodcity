@@ -6,7 +6,7 @@ FactoryBot.define do
     name_zh_tw    { FFaker::Lorem.sentence }
     content_en    { FFaker::Lorem.sentence }
     content_zh_tw { FFaker::Lorem.sentence }
-    guid          { FFaker::Guid.guid }
+    guid          { SecureRandom.uuid }
 
     trait :system do
       message_type { CannedResponse::Type::SYSTEM }

@@ -111,7 +111,7 @@ describe TwilioService do
   end
   
   context "send_unread_message_reminder" do
-    let(:url) { "#{Rails.application.secrets.base_urls[:app]}/offers" }
+    let(:url) { "#{Rails.configuration.x.secrets.base_urls[:app]}/offers" }
 
     %w[zh-tw en].map do |locale|
       let(:donor) { create(:user, preferred_language: locale) }

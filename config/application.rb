@@ -58,5 +58,10 @@ module GoodCityServer
     config.filter_parameters << :otp_secret_key
 
     config.active_job.queue_adapter = :sidekiq
+
+    # App settings (Twilio, JWT, Hasura, Azure hubs, ...) stay in config/secrets.yml (ERB reading ENV). Rails 7.2
+    # removed Rails.configuration.x.secrets, so load the file as ordinary app config: Rails.configuration.x.secrets.
+    # SECRET_KEY_BASE is read by Rails straight from ENV in deployed environments.
+    config.x.secrets = config_for(:secrets)
   end
 end

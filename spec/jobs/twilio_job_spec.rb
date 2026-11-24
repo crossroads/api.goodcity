@@ -19,13 +19,13 @@ describe TwilioJob, :type => :job do
     it "returns false if 'to' number is our own Twilio number" do
       job = TwilioJob.new
       allow(Rails.env).to receive(:production?).and_return(true)
-      allow(Rails.application.secrets).to receive(:twilio).and_return({ phone_number: system_phone_number })
+      allow(Rails.configuration.x.secrets).to receive(:twilio).and_return({ phone_number: system_phone_number })
       expect(job.send(:send_to_twilio?, { to: "+#{system_phone_number}", body: "test" })).to be_falsey
     end
     it "returns true if 'to' number is present, in production, and not our own number" do
       job = TwilioJob.new
       allow(Rails.env).to receive(:production?).and_return(true)
-      allow(Rails.application.secrets).to receive(:twilio).and_return({ phone_number: system_phone_number })
+      allow(Rails.configuration.x.secrets).to receive(:twilio).and_return({ phone_number: system_phone_number })
       expect(job.send(:send_to_twilio?, { to: "+#{system_phone_number.reverse}", body: "test" })).to be_truthy
     end
   end
@@ -33,12 +33,12 @@ describe TwilioJob, :type => :job do
   context "twilio_from" do
     it "returns phone number with '+' prefix if not present" do
       job = TwilioJob.new
-      allow(Rails.application.secrets).to receive(:twilio).and_return({ phone_number: '1234567890' })
+      allow(Rails.configuration.x.secrets).to receive(:twilio).and_return({ phone_number: '1234567890' })
       expect(job.send(:twilio_from)).to eq('+1234567890')
     end
     it "returns phone number with '+' prefix if is already present" do
       job = TwilioJob.new
-      allow(Rails.application.secrets).to receive(:twilio).and_return({ phone_number: '+1234567890' })
+      allow(Rails.configuration.x.secrets).to receive(:twilio).and_return({ phone_number: '+1234567890' })
       expect(job.send(:twilio_from)).to eq('+1234567890')
     end
   end

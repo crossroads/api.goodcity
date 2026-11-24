@@ -101,7 +101,7 @@ module MigrationHelpers
     end
 
     def has_run?
-      table_name  = ActiveRecord::SchemaMigration.table_name
+      table_name  = ActiveRecord::Base.schema_migrations_table_name
       query       = "SELECT version FROM %s WHERE version = '%s'" % [table_name, @version]
       ActiveRecord::Base.connection.execute(query).any?
     end

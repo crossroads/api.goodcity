@@ -35,7 +35,7 @@ class TwilioJob < ActiveJob::Base
   end
 
   def twilio_conf
-    @twilio_conf ||= Rails.application.secrets.twilio
+    @twilio_conf ||= Rails.configuration.x.secrets.twilio
   end
 
 end

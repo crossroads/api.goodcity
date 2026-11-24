@@ -14,7 +14,7 @@ RSpec.describe 'GET /api/v1/organisations filters', type: :request do
   let!(:school) { create(:organisation_type, name_en: 'School') }
 
   let(:headers) do
-    jwt = Rails.application.secrets.jwt
+    jwt = Rails.configuration.x.secrets.jwt
     payload = { iss: jwt[:issuer], exp: 14.days.from_now.to_i, user_id: supervisor.id, iat: Time.current.to_i }
     {
       'Authorization' => "Bearer #{JWT.encode(payload, jwt[:secret_key], jwt[:hmac_sha_algo])}",
@@ -106,7 +106,7 @@ RSpec.describe 'GET /api/v1/organisations filters', type: :request do
 
     it 'browse.goodcity as its real caller: a charity user, the browse app header, /organisations/names' do
       charity = create(:user, :charity)
-      jwt = Rails.application.secrets.jwt
+      jwt = Rails.configuration.x.secrets.jwt
       payload = { iss: jwt[:issuer], exp: 14.days.from_now.to_i, user_id: charity.id, iat: Time.current.to_i }
       params = { url: 'organisations/names', searchText: 'Zebra Harbour', per_page: 25, page: 1 }
       get '/api/v1/organisations/names', params: params, headers: { 'Authorization' => "Bearer #{JWT.encode(payload, jwt[:secret_key], jwt[:hmac_sha_algo])}", 'X-GOODCITY-APP-NAME' => 'browse.goodcity' }
@@ -124,7 +124,7 @@ RSpec.describe 'GET /api/v1/organisations filters', type: :request do
         role = create("#{role_name.parameterize.underscore}_role", :with_permissions, permissions: permissions)
         staff = create(:user).tap { |u| create(:user_role, user: u, role: role) }
         User.current_user = nil
-        jwt = Rails.application.secrets.jwt
+        jwt = Rails.configuration.x.secrets.jwt
         payload = { iss: jwt[:issuer], exp: 14.days.from_now.to_i, user_id: staff.id, iat: Time.current.to_i }
         params = { page: 1, per_page: 25, searchText: 'Zebra Harbour', stockRequest: true }
         get '/api/v1/organisations', params: params, headers: { 'Authorization' => "Bearer #{JWT.encode(payload, jwt[:secret_key], jwt[:hmac_sha_algo])}", 'X-GOODCITY-APP-NAME' => 'stock.goodcity' }
@@ -382,7 +382,7 @@ RSpec.describe 'GET /api/v1/organisations filters', type: :request do
 
   it 'a role without can_check_organisations is still refused' do
     charity = create(:user, :charity)
-    jwt = Rails.application.secrets.jwt
+    jwt = Rails.configuration.x.secrets.jwt
     payload = { iss: jwt[:issuer], exp: 14.days.from_now.to_i, user_id: charity.id, iat: Time.current.to_i }
     get '/api/v1/organisations', params: { filter_has_orders: 'true' }, headers: headers.merge('Authorization' => "Bearer #{JWT.encode(payload, jwt[:secret_key], jwt[:hmac_sha_algo])}")
     expect(response.status).to eq(403)

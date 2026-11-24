@@ -4,13 +4,16 @@ source 'https://rubygems.org'
 ruby '3.2.4'
 
 gem 'pg'
-gem 'rails', '~> 7.0.10'
+gem 'rails', '~> 7.1.6'
 gem 'rake'
 
 gem 'active_model_otp'
 gem 'active_model_serializers', '~> 0.8.0'
 gem 'active_record_union'
 gem 'apipie-rails', git: "https://github.com/Apipie/apipie-rails.git", ref: "a55d836"
+# apipie-rails 0.5.19 renders descriptions with RDoc::Markup::ToHtml.new(options) while controllers load (also in
+# production); rdoc 8 (pulled in via irb) made that constructor keyword-only. Lift together with an apipie upgrade.
+gem 'rdoc', '< 8'
 gem 'bootsnap', require: false
 gem 'by_star'
 gem 'cancancan'

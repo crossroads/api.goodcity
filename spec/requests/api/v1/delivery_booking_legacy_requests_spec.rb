@@ -28,7 +28,7 @@ RSpec.describe 'Booking a delivery: the legacy apps\' own requests', type: :requ
   end
 
   def headers_for(user, app, language)
-    jwt = Rails.application.secrets.jwt
+    jwt = Rails.configuration.x.secrets.jwt
     payload = { iss: jwt[:issuer], exp: 14.days.from_now.to_i, user_id: user.id, iat: Time.current.to_i }
     { 'Authorization' => "Bearer #{JWT.encode(payload, jwt[:secret_key], jwt[:hmac_sha_algo])}",
       'X-GOODCITY-APP-NAME' => app, 'Accept-Language' => language }

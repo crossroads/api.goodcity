@@ -224,7 +224,7 @@ RSpec.describe Api::V1::DeliveriesController, type: :controller do
 
       it "should confirm delivery by removing old associated records" do
         expect(Gogovan).to receive(:cancel_order).with(old_delivery.gogovan_order.booking_id).and_return(200)
-        expect(GogovanOrder).to receive(:book_order).with(user, ggv_order).and_return(gogovan_order)
+        expect(GogovanOrder).to receive(:book_order).with(user, ActionController::Parameters.new(ggv_order).permit!).and_return(gogovan_order)
         post :confirm_delivery, params: { delivery: new_delivery, gogovanOrder: ggv_order }
 
         expect(old_offer.reload.state).to eq("scheduled")

@@ -82,7 +82,7 @@ module TwilioConfig
   end
 
   def twilio_creds
-    @twilio_creds ||= Rails.application.secrets.twilio
+    @twilio_creds ||= Rails.configuration.x.secrets.twilio
   end
 
   def user(mobile = nil)

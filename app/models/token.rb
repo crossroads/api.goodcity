@@ -30,7 +30,7 @@ class Token
   # @option options [Hash] :jwt_config The JWT options (secret, algo, ...)
   #
   def initialize(options = {})
-    @jwt_config = options[:jwt_config]  || Rails.application.secrets.jwt
+    @jwt_config = options[:jwt_config]  || Rails.configuration.x.secrets.jwt
     @bearer     = options[:bearer]      || '' # "Bearer zxcasdqwesdfsdfqwe"
   end
 

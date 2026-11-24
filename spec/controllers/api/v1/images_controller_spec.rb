@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Api::V1::ImagesController, type: :controller do
-  let(:cloudinary_config) { Rails.application.secrets.cloudinary }
+  let(:cloudinary_config) { Rails.configuration.x.secrets.cloudinary }
   let(:user) { create(:user, :with_token) }
   let(:offer) { create :offer, created_by: user }
   let(:item)  { create :item, offer: offer }
