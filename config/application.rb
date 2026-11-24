@@ -5,7 +5,7 @@ require "rails"
 require "active_model/railtie"
 require "active_job/railtie"
 require "active_record/railtie"
-require "active_storage/engine"
+# require "active_storage/engine"  # unused: no attachments or tables; also removes /rails/active_storage routes
 require "action_controller/railtie"
 require "action_mailer/railtie"
 # require "action_view/railtie"
