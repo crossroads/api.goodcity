@@ -24,7 +24,7 @@ module GoodCityServer
     #
     # 7.0 notes: SHA256 digests change cache keys/ETags once (cold cache after deploy); partial_inserts = false
     # means a column must be listed in `ignored_columns` (and deployed) before a migration drops it.
-    config.load_defaults 8.0
+    config.load_defaults 8.1
 
     # Deliberately kept legacy defaults (see doc/upgrade/ruby-3.4-rails-8.1.md):
     #
