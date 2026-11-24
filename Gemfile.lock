@@ -134,7 +134,8 @@ GEM
       uniform_notifier (~> 1.11)
     by_star (4.0.1)
       activesupport (>= 3.2.0)
-    byebug (12.0.0)
+    byebug (13.0.0)
+      reline (>= 0.6.0)
     cancancan (3.7.1)
     capistrano (3.20.1)
       airbrussh (>= 1.0.0)
@@ -175,35 +176,35 @@ GEM
       rexml
     crass (1.0.8)
     csv (3.3.7)
-    cucumber (9.2.1)
+    cucumber (11.1.1)
+      base64 (~> 0.2)
       builder (~> 3.2)
-      cucumber-ci-environment (> 9, < 11)
-      cucumber-core (> 13, < 14)
-      cucumber-cucumber-expressions (~> 17.0)
-      cucumber-gherkin (> 24, < 28)
-      cucumber-html-formatter (> 20.3, < 22)
-      cucumber-messages (> 19, < 25)
+      cucumber-ci-environment (> 9, < 12)
+      cucumber-core (>= 16.2.0, < 17)
+      cucumber-cucumber-expressions (> 17, < 20)
+      cucumber-html-formatter (> 21, < 24)
       diff-lcs (~> 1.5)
+      logger (~> 1.6)
       mini_mime (~> 1.1)
       multi_test (~> 1.1)
-      sys-uname (~> 1.2)
-    cucumber-ci-environment (10.0.1)
-    cucumber-core (13.0.3)
-      cucumber-gherkin (>= 27, < 28)
-      cucumber-messages (>= 20, < 23)
-      cucumber-tag-expressions (> 5, < 7)
-    cucumber-cucumber-expressions (17.1.0)
+      sys-uname (~> 1.5)
+    cucumber-ci-environment (11.0.0)
+    cucumber-core (16.2.0)
+      cucumber-gherkin (> 36, < 40)
+      cucumber-messages (> 31, < 33)
+      cucumber-tag-expressions (> 6, < 9)
+    cucumber-cucumber-expressions (19.0.1)
       bigdecimal
-    cucumber-gherkin (27.0.0)
-      cucumber-messages (>= 19.1.4, < 23)
-    cucumber-html-formatter (21.15.1)
-      cucumber-messages (> 19, < 28)
-    cucumber-messages (22.0.0)
-    cucumber-rails (3.1.1)
-      capybara (>= 3.11, < 4)
-      cucumber (>= 5, < 10)
-      railties (>= 5.2, < 9)
-    cucumber-tag-expressions (6.1.2)
+    cucumber-gherkin (39.1.0)
+      cucumber-messages (>= 31, < 33)
+    cucumber-html-formatter (23.1.0)
+      cucumber-messages (> 23, < 33)
+    cucumber-messages (32.3.1)
+    cucumber-rails (4.1.0)
+      capybara (>= 3.25, < 4)
+      cucumber (>= 7, < 12)
+      railties (>= 6.1, < 9)
+    cucumber-tag-expressions (8.1.0)
     database_cleaner (2.1.0)
       database_cleaner-active_record (>= 2, < 3)
     database_cleaner-active_record (2.2.2)
@@ -266,9 +267,11 @@ GEM
       reline
     globalid (1.4.0)
       activesupport (>= 6.1)
-    grape-swagger-rails (0.7.0)
-      ostruct
-      railties (>= 6.0.6.1)
+    grape-swagger-rails (1.0.11)
+      haml-rails (>= 2.0, < 4.0)
+      json (>= 2.0, < 3.0)
+      ostruct (>= 0.6, < 1.0)
+      railties (>= 7.2.2.2, < 8.2)
     guard (2.21.0)
       formatador (>= 0.2.4)
       listen (>= 2.7, < 4.0)
@@ -284,6 +287,16 @@ GEM
       guard (~> 2.1)
       guard-compat (~> 1.1)
       rspec (>= 2.99.0, < 4.0)
+    haml (7.5.2)
+      prism (>= 1.1.0)
+      temple (>= 0.8.2)
+      thor
+      tilt
+    haml-rails (3.1.0)
+      actionpack (>= 5.1)
+      activesupport (>= 5.1)
+      haml (>= 4.0.6)
+      railties (>= 5.1)
     hashdiff (1.3.0)
     htmlentities (4.4.2)
     http-accept (1.7.0)
@@ -298,6 +311,7 @@ GEM
       prism (>= 1.3.0)
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
+    json (2.21.2)
     jsonapi-serializer (2.2.0)
       activesupport (>= 4.2)
     jsonapi-serializer-formats (0.0.6)
@@ -332,9 +346,9 @@ GEM
       logger
       railties (>= 4)
       request_store (~> 1.0)
-    loofah (2.25.2)
+    loofah (2.25.3)
       crass (~> 1.0.2)
-      nokogiri (>= 1.12.0)
+      nokogiri (>= 1.19.5)
     lumberjack (1.4.2)
     mail (2.9.1)
       logger
@@ -360,7 +374,7 @@ GEM
     nestful (1.1.4)
     net-http-persistent (4.0.8)
       connection_pool (>= 2.2.4, < 4)
-    net-imap (0.5.15)
+    net-imap (0.6.8)
       date
       net-protocol
     net-pop (0.1.2)
@@ -380,7 +394,7 @@ GEM
     newrelic_rpm (10.9.1)
       logger
     nio4r (2.7.5)
-    nokogiri (1.18.10)
+    nokogiri (1.19.7)
       mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
     notiffany (0.1.3)
@@ -390,8 +404,8 @@ GEM
       bigdecimal (>= 3.0)
     openssl (4.0.2)
     ostruct (0.6.3)
-    paper_trail (16.0.0)
-      activerecord (>= 6.1)
+    paper_trail (17.0.0)
+      activerecord (>= 7.1)
       request_store (~> 1.4)
     paranoia (3.1.0)
       activerecord (>= 7, < 8.2)
@@ -412,7 +426,7 @@ GEM
     psych (5.5.0)
       date
       stringio
-    public_suffix (6.0.2)
+    public_suffix (7.0.5)
     puma (8.1.2)
       nio4r (~> 2.0)
     racc (1.8.1)
@@ -453,8 +467,8 @@ GEM
       activesupport (>= 5.0.0)
       minitest
       nokogiri (>= 1.6)
-    rails-html-sanitizer (1.7.1)
-      loofah (~> 2.25, >= 2.25.2)
+    rails-html-sanitizer (1.7.2)
+      loofah (~> 2.25, >= 2.25.3)
       nokogiri (>= 1.15.7, != 1.16.7, != 1.16.6, != 1.16.5, != 1.16.4, != 1.16.3, != 1.16.2, != 1.16.1, != 1.16.0.rc1, != 1.16.0)
     rails-i18n (7.0.10)
       i18n (>= 0.7, < 2)
@@ -477,8 +491,8 @@ GEM
       erb
       psych (>= 4.0.0)
       tsort
-    redis (5.4.1)
-      redis-client (>= 0.22.0)
+    redis (6.1.0)
+      redis-client (= 0.31.0)
     redis-client (0.31.0)
       connection_pool
     regexp_parser (2.13.4)
@@ -505,17 +519,17 @@ GEM
     rspec-mocks (3.13.9)
       diff-lcs (>= 1.2.0, < 2.0)
       rspec-support (~> 3.13.0)
-    rspec-rails (7.1.1)
-      actionpack (>= 7.0)
-      activesupport (>= 7.0)
-      railties (>= 7.0)
-      rspec-core (~> 3.13)
-      rspec-expectations (~> 3.13)
-      rspec-mocks (~> 3.13)
-      rspec-support (~> 3.13)
+    rspec-rails (8.1.0)
+      actionpack (>= 7.2)
+      activesupport (>= 7.2)
+      railties (>= 7.2)
+      rspec-core (>= 3.13.0, < 5.0.0)
+      rspec-expectations (>= 3.13.0, < 5.0.0)
+      rspec-mocks (>= 3.13.0, < 5.0.0)
+      rspec-support (>= 3.13.0, < 5.0.0)
     rspec-support (3.13.8)
-    rspec_junit_formatter (0.6.2)
-      rspec-core (>= 2, < 4, != 2.12.0)
+    rspec_junit_formatter (0.8.0)
+      rspec-core (>= 3.13, < 4)
     ruby-graphviz (1.2.5)
       rexml
     ruby2_keywords (0.0.5)
@@ -537,8 +551,8 @@ GEM
     shellany (0.0.1)
     shoulda-callback-matchers (1.1.4)
       activesupport (>= 3)
-    shoulda-matchers (6.5.0)
-      activesupport (>= 5.2.0)
+    shoulda-matchers (8.0.1)
+      activesupport (>= 7.2)
     sidekiq (7.3.10)
       base64
       connection_pool (>= 2.3.0, < 3)
@@ -574,7 +588,9 @@ GEM
     sys-uname (1.5.1)
       ffi (~> 1.1)
       memoist3 (~> 1.0.0)
+    temple (0.10.7)
     thor (1.5.0)
+    tilt (2.9.0)
     timecop (0.9.11)
     timeout (0.6.1)
     traco (6.0.0)
@@ -601,12 +617,11 @@ GEM
     websocket-extensions (0.2.0)
     whenever (1.1.4)
       chronic (>= 0.6.3)
-    with_advisory_lock (5.3.0)
-      activerecord (>= 6.1)
-      zeitwerk (>= 2.6)
+    with_advisory_lock (7.6.0)
+      activerecord (>= 7.2)
     xpath (3.2.0)
       nokogiri (~> 1.8)
-    zeitwerk (2.6.18)
+    zeitwerk (2.8.3)
 
 PLATFORMS
   ruby
@@ -658,6 +673,7 @@ DEPENDENCIES
   paranoia
   pg
   puma
+  rack (~> 2.2)
   rack-cors
   rack-protection
   rack-timeout
@@ -682,7 +698,9 @@ DEPENDENCIES
   spring
   spring-commands-rspec
   sprockets-rails
-  state_machines-activerecord
+  state_machines (~> 0.20.0)
+  state_machines-activemodel (~> 0.9.0)
+  state_machines-activerecord (~> 0.9.0)
   timecop
   traco
   twilio-ruby

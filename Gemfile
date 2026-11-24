@@ -38,6 +38,9 @@ gem 'oj'
 gem 'paper_trail'
 gem 'paranoia'
 gem 'puma'
+# Rack 2.2 is still security-maintained and is what production runs today. apipie-rails 0.5.19 (pinned above)
+# uses Rack::File, which Rack 3.1 removed; move to Rack 3 together with the apipie upgrade.
+gem 'rack', '~> 2.2'
 gem 'rack-cors', require: 'rack/cors'
 gem 'rack-protection'
 gem 'rack-timeout', require: 'rack/timeout/base'
@@ -49,7 +52,11 @@ gem 'sentry-sidekiq'
 gem 'rotp'
 gem 'rubyXL'
 gem 'sidekiq', '<8'
-gem 'state_machines-activerecord'
+# Drives every Offer/Item/Order/Package lifecycle. 0.9 (state_machines 0.20) is proven on Ruby 3.4 / Rails 8.1; the
+# 0.1xx-0.2xx line is an internal rewrite and 0.300+ (Nov 2026) makes breaking changes. Revisit once 0.3xx settles.
+gem 'state_machines-activerecord', '~> 0.9.0'
+gem 'state_machines-activemodel', '~> 0.9.0'
+gem 'state_machines', '~> 0.20.0'
 gem 'traco'
 gem 'twilio-ruby'
 gem 'whenever', require: false
