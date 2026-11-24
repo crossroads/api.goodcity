@@ -158,7 +158,10 @@ module Api
         scheduled_at = get_delivery_details.dig(:schedule_attributes, :scheduled_at)
         return nil unless scheduled_at.present?
         begin
-          Date.parse(scheduled_at)
+          # The apps send a JS Date serialised as UTC ISO 8601: 00:00 in Hong Kong arrives as 16:00Z the previous day.
+          # Read it in Hong Kong time, otherwise the holiday check tests the day before the chosen date.
+          # (Adapted from Ben Tillman's upgrade/rails-8.1.)
+          Time.zone.parse(scheduled_at.to_s)&.to_date
         rescue ArgumentError
           nil
         end

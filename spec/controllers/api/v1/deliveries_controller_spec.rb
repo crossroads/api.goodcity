@@ -192,6 +192,19 @@ RSpec.describe Api::V1::DeliveriesController, type: :controller do
         end
       end
 
+      context "to a public holiday sent as a UTC timestamp (as the apps' JS Date serialises)" do
+        let!(:schedule) { { "scheduledAt" => "2015-04-16T16:00:00.000Z", "slotName" => "10:30 AM" } } # 2015-04-17 00:00 HKT
+        before { create :holiday, holiday: Date.new(2015, 4, 17), year: 2015 }
+
+        it "checks the Hong Kong date, not the UTC one" do
+          expect(GogovanOrder).not_to receive(:book_order)
+          post :confirm_delivery, params: { delivery: new_delivery, gogovanOrder: ggv_order }
+
+          expect(response.status).to eq(422)
+          expect(subject['errors'][0]['message']).to include('2015-04-17')
+        end
+      end
+
       context "with bad data" do
         it "should fail to modify the delivery if scheduled_at is nil" do
           new_delivery['scheduleAttributes']['scheduled_at'] = nil
