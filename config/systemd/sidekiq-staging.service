@@ -10,7 +10,7 @@ After=syslog.target network.target redis.service
 Type=simple
 WorkingDirectory=/opt/rails/goodcity_server/current
 Environment=NODE_VERSION=lts/boron MALLOC_ARENA_MAX=2
-ExecStart=/home/deployer/.nvm/nvm-exec /home/deployer/.rvm/bin/rvm 2.5.1 do bundle exec sidekiq -e staging -C config/sidekiq.yml
+ExecStart=/home/deployer/.nvm/nvm-exec /home/deployer/.rvm/bin/rvm 3.4.13 do bundle exec sidekiq -e staging -C config/sidekiq.yml
 User=deployer
 Group=deployer
 UMask=0002

@@ -1,10 +1,10 @@
-FROM ruby:2.7.3-alpine
+FROM ruby:3.4.13-alpine
 
 ARG GITHUB_TOKEN
 
 RUN apk update \
   && apk upgrade \
-  && apk add --update --no-cache build-base postgresql-dev nodejs git tzdata openssh \
+  && apk add --update --no-cache build-base postgresql-dev yaml-dev nodejs git tzdata openssh \
   && rm -rf /var/cache/apk/* \
   && echo "root:Docker!" | chpasswd
 COPY sshd_config /etc/ssh/
