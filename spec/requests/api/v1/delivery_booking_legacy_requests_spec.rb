@@ -22,7 +22,7 @@ require 'rails_helper'
 # fixes: on master the Alternate text, and every Chinese date, read "translation missing" (API-61, API-63).
 RSpec.describe 'Booking a delivery: the legacy apps\' own requests', type: :request do
   def role_user(role_name)
-    permissions = YAML.load_file(Rails.root.join('db', 'permissions_roles.yml'))[role_name].flatten
+    permissions = YAML.load_file(Rails.root.join('db', 'permissions_roles.yml'), aliases: true)[role_name].flatten
     role = create("#{role_name.parameterize.underscore}_role", :with_permissions, permissions: permissions)
     create(:user).tap { |u| create(:user_role, user: u, role: role) }
   end

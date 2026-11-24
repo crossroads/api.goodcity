@@ -620,7 +620,6 @@ DEPENDENCIES
   lograge
   loofah
   nestful
-  net-ssh (< 8)
   newrelic_rpm
   nokogiri
   oj
@@ -662,7 +661,7 @@ DEPENDENCIES
   with_advisory_lock
 
 RUBY VERSION
-   ruby 3.0.7p220
+   ruby 3.1.7p261
 
 BUNDLED WITH
    2.4.22

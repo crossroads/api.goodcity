@@ -120,7 +120,7 @@ RSpec.describe 'GET /api/v1/organisations filters', type: :request do
     # overlay, with every permission of that role, gets the pre-change body plus meta.total_count.
     ['Stock fulfilment', 'Order fulfilment'].each do |role_name|
       it "stock.goodcity as its real caller: a #{role_name} user, the stock app header, the search overlay" do
-        permissions = YAML.load_file(Rails.root.join('db', 'permissions_roles.yml'))[role_name].flatten
+        permissions = YAML.load_file(Rails.root.join('db', 'permissions_roles.yml'), aliases: true)[role_name].flatten
         role = create("#{role_name.parameterize.underscore}_role", :with_permissions, permissions: permissions)
         staff = create(:user).tap { |u| create(:user_role, user: u, role: role) }
         User.current_user = nil

@@ -16,7 +16,7 @@ require 'rails_helper'
 #     per_page=10, page, associated_package_types_for, storage_type_name, states (the API doesn't read `states`).
 RSpec.describe 'GET /api/v1/items: the stock app\'s own requests', type: :request do
   def role_user(role_name)
-    permissions = YAML.load_file(Rails.root.join('db', 'permissions_roles.yml'))[role_name].flatten
+    permissions = YAML.load_file(Rails.root.join('db', 'permissions_roles.yml'), aliases: true)[role_name].flatten
     role = create("#{role_name.parameterize.underscore}_role", :with_permissions, permissions: permissions)
     create(:user).tap { |u| create(:user_role, user: u, role: role) }
   end
