@@ -24,7 +24,7 @@ module GoodCityServer
     #
     # 7.0 notes: SHA256 digests change cache keys/ETags once (cold cache after deploy); partial_inserts = false
     # means a column must be listed in `ignored_columns` (and deployed) before a migration drops it.
-    config.load_defaults 7.1
+    config.load_defaults 7.2
 
     # Deliberately kept legacy defaults (see doc/upgrade/ruby-3.4-rails-8.1.md):
     #
@@ -37,6 +37,10 @@ module GoodCityServer
     # sends every belongsTo id when it saves a StocktakeRevision, including the read-only package_id/stocktake_id,
     # so keep ignoring those writes rather than failing every stocktake count.
     config.active_record.raise_on_assign_to_attr_readonly = false
+    # 7.2 would defer jobs enqueued inside a transaction until it commits. Keep enqueueing immediately, as before;
+    # Rails 8.0 makes that the default again (per-job opt-in) and deprecates this app-wide setting, so drop this
+    # line at 8.0.
+    config.active_job.enqueue_after_transaction_commit = :never
 
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration should go into files in config/initializers
