@@ -70,7 +70,7 @@ module MigrationHelpers
     end
 
     def time(key, value)
-      @attributes[key] = "'#{value.to_s(:db)}'"; self
+      @attributes[key] = "'#{value.to_fs(:db)}'"; self
     end
 
     def timestamps

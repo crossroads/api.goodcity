@@ -404,7 +404,8 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
             package_params[:item_id] = nil
             post :create, params: { package: package_params }
             expect(response).to have_http_status(:success)
-            package_id = parsed_body['package']['id']
+            # parse each response: the memoized parsed_body would still hold the first request's body
+            package_id = JSON.parse(response.body)['package']['id']
             package = Package.find(package_id)
             expect(package.saleable).to eq(val)
           end

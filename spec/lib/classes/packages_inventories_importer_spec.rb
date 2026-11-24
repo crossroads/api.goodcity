@@ -5,7 +5,7 @@ describe PackagesInventoriesImporter do
     order_id = create(:order).id
     ActiveRecord::Base.connection.execute <<-SQL
       INSERT INTO orders_packages(package_id, order_id, quantity, state, created_at, updated_at)
-      VALUES (#{package.id}, #{order_id}, #{qty}, '#{state}', '#{Time.now.to_s(:db)}', '#{Time.now.to_s(:db)}')
+      VALUES (#{package.id}, #{order_id}, #{qty}, '#{state}', '#{Time.now.to_fs(:db)}', '#{Time.now.to_fs(:db)}')
     SQL
   end
 

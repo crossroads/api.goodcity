@@ -24,7 +24,7 @@ class ChangeOrderTransportScheduledAtToDatetime < ActiveRecord::Migration[4.2]
 
       ActiveRecord::Base.connection.execute <<-SQL
         UPDATE order_transports
-        SET scheduled_at = \'#{timestamp.to_s(:db)}\'
+        SET scheduled_at = \'#{timestamp.to_fs(:db)}\'
         WHERE id = #{transport.id}
       SQL
     end

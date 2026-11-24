@@ -1,4 +1,3 @@
-require 'guid'
 
 class Shareable < ApplicationRecord
   include PushUpdatesMinimal
@@ -92,6 +91,6 @@ class Shareable < ApplicationRecord
   private
 
   def assign_public_id
-    self.public_uid = Guid.new.to_s
+    self.public_uid = SecureRandom.uuid
   end
 end

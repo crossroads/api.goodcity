@@ -27,14 +27,10 @@ if %w(production).include?(Rails.env)
       "#{log_hash.to_json}\n"
     }
 
-    # Turn down ActiveJob's verbose logging
+    # Turn down ActiveJob's verbose logging, and keep job arguments (which can carry personal data) out of the
+    # log. (Previously done by patching ActiveJob::Logging::LogSubscriber, which Rails 7 renamed.)
     ActiveSupport.on_load :active_job do
-      class ActiveJob::Logging::LogSubscriber
-        private def args_info(job)
-          # override this method to filter arguments shown in app log
-          ''
-        end
-      end
+      self.log_arguments = false
       ActiveJob::Base.logger = ActiveSupport::TaggedLogging.new(ActiveSupport::Logger.new("#{Rails.root}/log/active-job-#{Rails.env}.log", level: :warn))
     end
 

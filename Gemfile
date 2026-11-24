@@ -4,7 +4,7 @@ source 'https://rubygems.org'
 ruby '3.0.7'
 
 gem 'pg'
-gem 'rails', '~> 6.1.4'
+gem 'rails', '~> 7.0.10'
 gem 'rake'
 
 gem 'active_model_otp'
@@ -21,7 +21,6 @@ gem 'factory_bot_rails' # used in rake db:seed in production
 gem 'fake_email_validator'
 gem 'ffaker'
 gem 'go_go_van_api', git: 'git@github.com:crossroads/go_go_van_api.git', branch: 'master'
-gem 'guid'
 gem 'http_accept_language'
 gem 'jwt'
 gem 'kaminari'
@@ -54,6 +53,9 @@ gem 'with_advisory_lock'
 gem 'jsonapi-serializer'
 gem 'jsonapi-serializer-formats'
 gem 'azure-storage-blob'
+# Rails 7 no longer bundles sprockets. Only the /swagger UI (grape-swagger-rails, dev/staging) needs it, but
+# config.assets is referenced in every environment, so keep it in the default group as Rails 6.1 did.
+gem 'sprockets-rails'
 
 group :development, :staging do
   gem 'grape-swagger-rails'
