@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 source 'https://rubygems.org'
-ruby '3.2.4'
+ruby '3.3.12'
 
 gem 'pg'
 gem 'rails', '~> 7.1.6'
@@ -18,6 +18,8 @@ gem 'bootsnap', require: false
 gem 'by_star'
 gem 'cancancan'
 gem 'cloudinary'
+# csv left Ruby's default gems in 3.4 (used by the SWD import, CSV exports and inventory importers)
+gem 'csv'
 gem 'dotenv-rails'
 gem 'easyzpl', git: 'https://github.com/crossroads/easyzpl.git'
 gem 'factory_bot_rails' # used in rake db:seed in production
