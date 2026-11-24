@@ -24,7 +24,7 @@ module GoodCityServer
     #
     # 7.0 notes: SHA256 digests change cache keys/ETags once (cold cache after deploy); partial_inserts = false
     # means a column must be listed in `ignored_columns` (and deployed) before a migration drops it.
-    config.load_defaults 7.0
+    config.load_defaults 7.1
 
     # Deliberately kept legacy defaults (see doc/upgrade/ruby-3.4-rails-8.1.md):
     #
@@ -33,6 +33,10 @@ module GoodCityServer
     config.active_record.belongs_to_required_by_default = false
     # 6.1 defaults deliver_later onto the default queue; config/sidekiq.yml runs a dedicated `mailers` queue.
     config.action_mailer.deliver_later_queue_name = :mailers
+    # 7.1 would raise when a persisted record is assigned an attr_readonly attribute. The stock app (Ember Data)
+    # sends every belongsTo id when it saves a StocktakeRevision, including the read-only package_id/stocktake_id,
+    # so keep ignoring those writes rather than failing every stocktake count.
+    config.active_record.raise_on_assign_to_attr_readonly = false
 
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration should go into files in config/initializers
