@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 source 'https://rubygems.org'
-ruby '3.1.7'
+ruby '3.2.4'
 
 gem 'pg'
 gem 'rails', '~> 7.0.10'
@@ -37,7 +37,6 @@ gem 'rack-cors', require: 'rack/cors'
 gem 'rack-protection'
 gem 'rack-timeout', require: 'rack/timeout/base'
 gem 'rails-i18n'
-gem 'rake-progressbar'
 gem 'redis' # Used for Rails cache_store
 gem 'request_store'
 gem 'sentry-rails'
@@ -67,7 +66,6 @@ group :development do
   gem 'foreman', require: false
   gem 'guard-rspec', require: false
   gem 'railroady'
-  gem 'rb-readline'
   gem 'ruby-graphviz'
   gem 'spring'
   gem 'spring-commands-rspec', group: :development
