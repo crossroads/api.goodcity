@@ -48,11 +48,11 @@ module Goodcity
         end
 
         def otp_code_validity
-          Rails.application.secrets.token[:otp_code_validity]
+          Rails.configuration.x.secrets.token[:otp_code_validity]
         end
 
         def appstore
-          Rails.application.secrets.appstore_reviewer_login
+          Rails.configuration.x.secrets.appstore_reviewer_login
         end
       end
     end
