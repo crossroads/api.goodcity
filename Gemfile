@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 source 'https://rubygems.org'
-ruby '3.3.12'
+ruby '3.4.13'
 
 gem 'pg'
 gem 'rails', '~> 7.2.4'
