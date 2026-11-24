@@ -21,7 +21,10 @@ module GoodCityServer
   class Application < Rails::Application
     # Framework defaults. Until this upgrade the app had no load_defaults at all (Rails 5.0-era behaviour plus
     # config/initializers/new_framework_defaults_5_2.rb).
-    config.load_defaults 6.1
+    #
+    # 7.0 notes: SHA256 digests change cache keys/ETags once (cold cache after deploy); partial_inserts = false
+    # means a column must be listed in `ignored_columns` (and deployed) before a migration drops it.
+    config.load_defaults 7.0
 
     # Deliberately kept legacy defaults (see doc/upgrade/ruby-3.4-rails-8.1.md):
     #
