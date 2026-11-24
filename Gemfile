@@ -4,7 +4,7 @@ source 'https://rubygems.org'
 ruby '3.4.13'
 
 gem 'pg'
-gem 'rails', '~> 7.2.4'
+gem 'rails', '~> 8.0.5'
 gem 'rake'
 
 gem 'active_model_otp'
@@ -73,7 +73,6 @@ group :development, :staging do
 end
 
 group :development do
-  gem 'annotate'
   gem 'bullet'
   gem 'foreman', require: false
   gem 'guard-rspec', require: false

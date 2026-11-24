@@ -37,10 +37,6 @@ module GoodCityServer
     # sends every belongsTo id when it saves a StocktakeRevision, including the read-only package_id/stocktake_id,
     # so keep ignoring those writes rather than failing every stocktake count.
     config.active_record.raise_on_assign_to_attr_readonly = false
-    # 7.2 would defer jobs enqueued inside a transaction until it commits. Keep enqueueing immediately, as before;
-    # Rails 8.0 makes that the default again (per-job opt-in) and deprecates this app-wide setting, so drop this
-    # line at 8.0.
-    config.active_job.enqueue_after_transaction_commit = :never
 
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration should go into files in config/initializers
