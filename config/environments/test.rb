@@ -31,6 +31,10 @@ Rails.application.configure do
 
     config.action_mailer.perform_caching = false
 
+    # In-memory queue for tests (application.rb selects Sidekiq). Since Rails 7.2 ActiveJob::TestHelper no longer swaps
+    # in its own adapter when one is configured, so `enqueued_jobs`/`have_enqueued_job` need :test here.
+    config.active_job.queue_adapter = :test
+
   # Tell Action Mailer not to deliver emails to the real world.
   # The :test delivery method accumulates sent emails in the
   # ActionMailer::Base.deliveries array.

@@ -4,7 +4,7 @@ source 'https://rubygems.org'
 ruby '3.3.12'
 
 gem 'pg'
-gem 'rails', '~> 7.1.6'
+gem 'rails', '~> 7.2.4'
 gem 'rake'
 
 gem 'active_model_otp'

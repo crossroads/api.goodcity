@@ -37,6 +37,12 @@ RSpec.configure do |config|
   # spec leaks its locale into whichever examples run next.
   config.before(:each) { I18n.locale = I18n.default_locale }
 
+  # The :test queue adapter (config/environments/test.rb) keeps jobs in memory; start every example with empty queues.
+  config.before(:each) do
+    ActiveJob::Base.queue_adapter.enqueued_jobs.clear
+    ActiveJob::Base.queue_adapter.performed_jobs.clear
+  end
+
   Kernel.srand 852
 
   config.include ControllerMacros, type: :controller
