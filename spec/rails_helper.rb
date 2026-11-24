@@ -36,6 +36,8 @@ RSpec.configure do |config|
   # ApplicationController sets I18n.locale from Accept-Language and never resets it; without this a zh-tw controller
   # spec leaks its locale into whichever examples run next.
   config.before(:each) { I18n.locale = I18n.default_locale }
+  # Never let a frozen/travelled clock leak into later examples (some specs freeze without returning).
+  config.after(:each) { Timecop.return }
 
   # The :test queue adapter (config/environments/test.rb) keeps jobs in memory; start every example with empty queues.
   config.before(:each) do

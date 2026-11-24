@@ -60,9 +60,11 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
       end
 
       it "returns searched packages" do
+        # A fixed package type: a random one (e.g. "Curtains, towels, ...") would also match the search text
+        plain_type = create(:package_type, code: 'FCS')
         set_browse_app_header
-        3.times{ create :package, :with_inventory_record, notes: "Baby towels", allow_web_publish: false }
-        3.times{ create :browseable_package, :with_inventory_record, notes: "Baby car seats" }
+        3.times{ create :package, :with_inventory_record, package_type: plain_type, notes: "Baby towels", allow_web_publish: false }
+        3.times{ create :browseable_package, :with_inventory_record, package_type: plain_type, notes: "Baby car seats" }
         expect(Package.count).to eq(6)
         get :index, params: { "searchText": "car" }
         expect(response.status).to eq(200)
@@ -80,10 +82,12 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
       end
 
       it "returns searched browseable_packages only" do
+        # A fixed package type: a random one (e.g. "Curtains, towels, ...") would also match the search text
+        plain_type = create(:package_type, code: 'FCS')
         set_browse_app_header
-        3.times{ create :package, :with_inventory_record, notes: "Baby towels", allow_web_publish: false }
-        3.times{ create :browseable_package, :with_inventory_record, notes: "Baby car seats" }
-        create :browseable_package, :with_inventory_record, notes: "towels"
+        3.times{ create :package, :with_inventory_record, package_type: plain_type, notes: "Baby towels", allow_web_publish: false }
+        3.times{ create :browseable_package, :with_inventory_record, package_type: plain_type, notes: "Baby car seats" }
+        create :browseable_package, :with_inventory_record, package_type: plain_type, notes: "towels"
         expect(Package.count).to eq(7)
         get :index, params: { "searchText": "towel" }
         expect(response.status).to eq(200)
@@ -107,9 +111,11 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
       end
 
       it "returns searched packages" do
+        # A fixed package type: a random one (e.g. "Curtains, towels, ...") would also match the search text
+        plain_type = create(:package_type, code: 'FCS')
         set_browse_app_header
-        3.times{ create :package, :with_inventory_record, notes: "Baby towels", allow_web_publish: false }
-        3.times{ create :browseable_package, :with_inventory_record, notes: "Baby Toilets" }
+        3.times{ create :package, :with_inventory_record, package_type: plain_type, notes: "Baby towels", allow_web_publish: false }
+        3.times{ create :browseable_package, :with_inventory_record, package_type: plain_type, notes: "Baby Toilets" }
         expect(Package.count).to eq(6)
         get :index, params: { "searchText": "Baby" }
         expect(response.status).to eq(200)
@@ -117,10 +123,12 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
       end
 
       it "returns searched browseable_packages only" do
+        # A fixed package type: a random one (e.g. "Curtains, towels, ...") would also match the search text
+        plain_type = create(:package_type, code: 'FCS')
         set_browse_app_header
-        3.times{ create :package, :with_inventory_record, notes: "Baby towels", allow_web_publish: false }
-        3.times{ create :browseable_package, :with_inventory_record, notes: "Baby car seats" }
-        create :browseable_package, :with_inventory_record, notes: "towels"
+        3.times{ create :package, :with_inventory_record, package_type: plain_type, notes: "Baby towels", allow_web_publish: false }
+        3.times{ create :browseable_package, :with_inventory_record, package_type: plain_type, notes: "Baby car seats" }
+        create :browseable_package, :with_inventory_record, package_type: plain_type, notes: "towels"
         expect(Package.count).to eq(7)
         get :index, params: { "searchText": "towel" }
         expect(response.status).to eq(200)
@@ -1013,7 +1021,7 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
     let!(:printer_user) { create :printers_user, user: user, printer: printer_1, tag: 'stock'}
 
     it "returns 400 if package does not exist" do
-      post :print_barcode, params: { package_id: 1, labels:1 }
+      post :print_barcode, params: { package_id: Package.maximum(:id).to_i + 1, labels:1 } # an id no package has
       expect(response.status).to eq(400)
       expect(subject["errors"]).to eq("Package not found with supplied package_id")
     end
