@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 module Messages
-  describe Operations do
+  describe MessageSubscriptions do
     let(:offer) { create :offer }
     let(:message) { create :message, sender: reviewer, messageable: offer }
     let!(:supervisor) { create :user, :with_supervisor_role, :with_can_manage_offer_messages_permission }
