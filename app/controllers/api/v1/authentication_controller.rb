@@ -165,9 +165,9 @@ module Api
 
       def register_device
         authorize!(:register, :device)
-        return render text: platform_error, status: 400 unless valid_platform?
+        return render plain: platform_error, status: :bad_request unless valid_platform?
         register_device_for_notifications
-        render nothing: true, status: 204
+        head :no_content
       end
 
       api :GET, "/v1/auth/current_user_rooms", "Retrieve the list of socketio rooms the user can listen to"

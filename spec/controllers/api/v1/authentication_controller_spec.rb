@@ -403,4 +403,22 @@ RSpec.describe Api::V1::AuthenticationController, type: :controller do
       it { expect(parsed_body).to eql([]) }
     end
   end
+
+  describe "POST register_device" do
+    before { generate_and_set_token(user) }
+
+    it "rejects an unknown platform with 400 and an explanation" do
+      expect_any_instance_of(described_class).not_to receive(:register_device_for_notifications)
+      post :register_device, params: { handle: "abc", platform: "bogus" }
+      expect(response.status).to eq(400)
+      expect(response.body).to include("Unrecognised platform")
+    end
+
+    it "registers a known platform and returns 204 with no body" do
+      expect_any_instance_of(described_class).to receive(:register_device_for_notifications)
+      post :register_device, params: { handle: "abc", platform: "fcm" }
+      expect(response.status).to eq(204)
+      expect(response.body).to be_blank
+    end
+  end
 end
