@@ -8,7 +8,7 @@ Cutover steps for the new Ubuntu 26.04 / PostgreSQL 18 host are in
 
 | | master | this branch |
 |---|---|---|
-| Ruby | 2.7.3 | **3.4.13** (Bundler 2.6.9) |
+| Ruby | 2.7.3 | **3.4.13** (Bundler 4.1.1) |
 | Rails | 6.1.7.10, no `load_defaults` (5.0-era behaviour) | **8.1.4.1**, `load_defaults 8.1` |
 | Autoloader | classic | Zeitwerk (`zeitwerk:check` clean) |
 | CI | cimg/ruby 2.7.3, PostgreSQL 9.6, Redis 6.0, `db:migrate` | cimg/ruby 3.4.13, **PostgreSQL 18.7**, Redis 8.8, `db:schema:load` |
@@ -157,8 +157,9 @@ was reviewed.
 **Taken from Ben (credited in commit messages):** the stocktake fresh-revisions query, the order
 code SUBSTRING fix (found independently; same fix), the delivery Hong Kong date parsing, stable
 shareables pagination, the test-env `:test` job adapter, and the hard-coded-id spec fixes
-(`user_safe_delete_job`, `print_barcode`). Also the matching choices on csv, Bundler 2.6.9,
-state_machines 0.9 and the RecordNotFound message spec.
+(`user_safe_delete_job`, `print_barcode`). Also the matching choices on csv,
+state_machines 0.9 and the RecordNotFound message spec. (Both branches started on Bundler 2.6.9;
+this one has since moved to Bundler 4.1.1.)
 
 **Done differently here, on purpose:**
 - *Timestamps.* Ben keeps the old `NATIVE_DATABASE_TYPES` patch. On Rails 7+ that patch is
@@ -219,7 +220,7 @@ isolation; none came from the upgrade itself.
 
 ## Suggested CLAUDE.md updates (not edited; the workspace file is outside this repo)
 
-- Versions: Ruby 3.4.13 / Rails 8.1 / Bundler 2.6.9; PostgreSQL 18 in CI.
+- Versions: Ruby 3.4.13 / Rails 8.1 / Bundler 4.1.1; PostgreSQL 18 in CI.
 - Remove the "`db:schema:load` is broken" landmine; build test databases with `db:schema:load`.
 - `sidekiq-scheduler` is gone; `Rails.application.secrets` → `Rails.configuration.x.secrets`.
 - The test env uses the `:test` Active Job adapter.

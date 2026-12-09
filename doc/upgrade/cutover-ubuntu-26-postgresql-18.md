@@ -34,7 +34,7 @@ sudo apt install -y redis-server                                           # or 
 
 # Ruby 3.4.13 with YJIT (rails 8.1 load_defaults turns YJIT on in production when available)
 rvm install 3.4.13            # check: ruby --yjit -e 'p RubyVM::YJIT.enabled?'  => true
-gem install bundler:2.6.9     # matches BUNDLED WITH in Gemfile.lock
+gem install bundler:4.1.1     # matches BUNDLED WITH in Gemfile.lock
 ```
 
 Notes:
