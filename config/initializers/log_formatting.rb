@@ -15,17 +15,7 @@ if %w(production).include?(Rails.env)
 
     config.lograge.formatter = Lograge::Formatters::Json.new
 
-    # Wire in a custom formatter for Rails.logger.info(...) - can take hash or string args
-    Rails.logger           = ActiveSupport::Logger.new("#{Rails.root}/log/#{Rails.env}.log", level: :info)
-    Rails.logger.formatter = ->(severity, time, progname, msg = '') {
-      return '' if msg.blank?
-      log_hash = {}
-      log_hash['time'] = time.iso8601(3)
-      log_hash['level'] = severity
-      log_hash['progname'] = progname if progname.present?
-      log_hash['msg'] = msg # string or hash
-      "#{log_hash.to_json}\n"
-    }
+    # The JSON Rails.logger is configured in config/environments/production.rb (config.logger).
 
     # Turn down ActiveJob's verbose logging, and keep job arguments (which can carry personal data) out of the
     # log. (Previously done by patching ActiveJob::Logging::LogSubscriber, which Rails 7 renamed.)

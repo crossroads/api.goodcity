@@ -76,11 +76,20 @@ Rails.application.configure do
   # require 'syslog/logger'
   # config.logger = ActiveSupport::TaggedLogging.new(Syslog::Logger.new 'app-name')
 
-  if ENV["RAILS_LOG_TO_STDOUT"].present?
-    logger           = ActiveSupport::Logger.new(STDOUT)
-    logger.formatter = config.log_formatter
-    config.logger    = ActiveSupport::TaggedLogging.new(logger)
-  end
+  # JSON-lines logger for Rails.logger.info(...) - takes hash or string args.
+  # Set it here as config.logger (not by assigning Rails.logger in an initializer) so Rails wraps it in an
+  # ActiveSupport::BroadcastLogger; `rails console` calls Rails.logger.broadcast_to and fails on a plain Logger.
+  logger = ActiveSupport::Logger.new(Rails.root.join("log", "#{Rails.env}.log"), level: :info)
+  logger.formatter = ->(severity, time, progname, msg = '') {
+    return '' if msg.blank?
+    log_hash = {}
+    log_hash['time'] = time.iso8601(3)
+    log_hash['level'] = severity
+    log_hash['progname'] = progname if progname.present?
+    log_hash['msg'] = msg # string or hash
+    "#{log_hash.to_json}\n"
+  }
+  config.logger = logger
 
   # Do not dump schema after migrations.
   config.active_record.dump_schema_after_migration = false
