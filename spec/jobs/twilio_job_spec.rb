@@ -56,6 +56,39 @@ describe TwilioJob, :type => :job do
     end
   end
 
+  # The test above uses a plain double, which accepts any arguments. This one drives the
+  # real twilio-ruby client, whose MessageList#create takes keyword arguments only, so it
+  # catches a positional hash being passed (Ruby 3 no longer converts it to keywords).
+  context "production environment, real Twilio client" do
+    let(:account_sid) { "AC00000000000000000000000000000000" }
+    let(:job_options) { { to: "+85261111111", body: "Single-use pin is 1234." } }
+    let(:messages_url) { "https://api.twilio.com/2010-04-01/Accounts/#{account_sid}/Messages.json" }
+
+    before do
+      allow(Rails.configuration.x.secrets).to receive(:twilio).and_return(
+        account_sid: account_sid, auth_token: "token", phone_number: "+85230000000"
+      )
+      allow_any_instance_of(TwilioJob).to receive(:send_to_twilio?).and_return(true)
+      stub_request(:post, messages_url).to_return(
+        status: 201, headers: { "Content-Type" => "application/json" },
+        body: { sid: "SM00000000000000000000000000000000", account_sid: account_sid, status: "queued" }.to_json
+      )
+    end
+
+    it "posts the SMS to Twilio with from, to, body and risk check" do
+      TwilioJob.new.perform(job_options)
+      expect(WebMock).to have_requested(:post, messages_url).with(body: {
+        "From" => "+85230000000", "To" => "+85261111111",
+        "Body" => "Single-use pin is 1234.", "RiskCheck" => "disable"
+      })
+    end
+
+    it "works with the arguments as ActiveJob deserializes them" do
+      TwilioJob.perform_now(*ActiveJob::Arguments.deserialize(ActiveJob::Arguments.serialize([job_options])))
+      expect(WebMock).to have_requested(:post, messages_url)
+    end
+  end
+
   context "staging environment" do
     before do
       allow(Rails.env).to receive(:staging?).and_return(true)
