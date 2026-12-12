@@ -3,7 +3,7 @@ require "rails_helper"
 describe "Token", :type => :model do
   let(:token)  { Token.new(bearer: bearer) }
   let(:bearer) { "Bearer test token" }
-  let(:jwt_config) { Rails.application.secrets.jwt }
+  let(:jwt_config) { Rails.configuration.x.secrets.jwt }
 
   context "initialization" do
     it "with valid bearer" do
@@ -24,7 +24,7 @@ describe "Token", :type => :model do
       expect(JWT).to receive(:encode) do |args, secret_key, hmac_sha_algo|
         expect(args["user_id"]).to eql("123")
       end
-      token.generate(user_id: "123")
+      token.generate({ user_id: "123" })
     end
   end
 
@@ -89,7 +89,7 @@ describe "Token", :type => :model do
 
   context "jwt_config" do
     let(:conf) { {config: true} }
-    before{ allow(Rails.application.secrets).to receive(:jwt).and_return(conf) }
+    before{ allow(Rails.configuration.x.secrets).to receive(:jwt).and_return(conf) }
     it{ expect(token.send(:jwt_config)).to eql(conf) }
   end
 

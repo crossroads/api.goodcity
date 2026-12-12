@@ -158,6 +158,22 @@ RSpec.describe Api::V1::StocktakeRevisionsController, type: :controller do
         }.from(initial_quantity).to(100)
       end
 
+      # The stock app (Ember Data) sends every belongsTo id on save. package_id and stocktake_id are attr_readonly,
+      # so updates must keep tolerating them (config.active_record.raise_on_assign_to_attr_readonly = false).
+      it "accepts the full record as the stock app sends it, ignoring the read-only ids" do
+        put :update, params: { id: stocktake_revision.id, stocktake_revision: {
+          quantity: 100, package_id: stocktake_revision.package_id, stocktake_id: stocktake_revision.stocktake_id
+        } }
+        expect(response.status).to eq(200)
+        expect(stocktake_revision.reload.quantity).to eq(100)
+      end
+
+      it "does not move a revision to another package" do
+        expect {
+          put :update, params: { id: stocktake_revision.id, stocktake_revision: { quantity: 100, package_id: package_4.id } }
+        }.not_to change { stocktake_revision.reload.package_id }
+      end
+
       it "fails to update the quantity if the stocktake isnt open" do
         stocktake.update(state: 'awaiting_process')
 

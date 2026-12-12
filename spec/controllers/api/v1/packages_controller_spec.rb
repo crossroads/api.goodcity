@@ -60,9 +60,11 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
       end
 
       it "returns searched packages" do
+        # A fixed package type: a random one (e.g. "Curtains, towels, ...") would also match the search text
+        plain_type = create(:package_type, code: 'FCS')
         set_browse_app_header
-        3.times{ create :package, :with_inventory_record, notes: "Baby towels", allow_web_publish: false }
-        3.times{ create :browseable_package, :with_inventory_record, notes: "Baby car seats" }
+        3.times{ create :package, :with_inventory_record, package_type: plain_type, notes: "Baby towels", allow_web_publish: false }
+        3.times{ create :browseable_package, :with_inventory_record, package_type: plain_type, notes: "Baby car seats" }
         expect(Package.count).to eq(6)
         get :index, params: { "searchText": "car" }
         expect(response.status).to eq(200)
@@ -80,10 +82,12 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
       end
 
       it "returns searched browseable_packages only" do
+        # A fixed package type: a random one (e.g. "Curtains, towels, ...") would also match the search text
+        plain_type = create(:package_type, code: 'FCS')
         set_browse_app_header
-        3.times{ create :package, :with_inventory_record, notes: "Baby towels", allow_web_publish: false }
-        3.times{ create :browseable_package, :with_inventory_record, notes: "Baby car seats" }
-        create :browseable_package, :with_inventory_record, notes: "towels"
+        3.times{ create :package, :with_inventory_record, package_type: plain_type, notes: "Baby towels", allow_web_publish: false }
+        3.times{ create :browseable_package, :with_inventory_record, package_type: plain_type, notes: "Baby car seats" }
+        create :browseable_package, :with_inventory_record, package_type: plain_type, notes: "towels"
         expect(Package.count).to eq(7)
         get :index, params: { "searchText": "towel" }
         expect(response.status).to eq(200)
@@ -107,9 +111,11 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
       end
 
       it "returns searched packages" do
+        # A fixed package type: a random one (e.g. "Curtains, towels, ...") would also match the search text
+        plain_type = create(:package_type, code: 'FCS')
         set_browse_app_header
-        3.times{ create :package, :with_inventory_record, notes: "Baby towels", allow_web_publish: false }
-        3.times{ create :browseable_package, :with_inventory_record, notes: "Baby Toilets" }
+        3.times{ create :package, :with_inventory_record, package_type: plain_type, notes: "Baby towels", allow_web_publish: false }
+        3.times{ create :browseable_package, :with_inventory_record, package_type: plain_type, notes: "Baby Toilets" }
         expect(Package.count).to eq(6)
         get :index, params: { "searchText": "Baby" }
         expect(response.status).to eq(200)
@@ -117,10 +123,12 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
       end
 
       it "returns searched browseable_packages only" do
+        # A fixed package type: a random one (e.g. "Curtains, towels, ...") would also match the search text
+        plain_type = create(:package_type, code: 'FCS')
         set_browse_app_header
-        3.times{ create :package, :with_inventory_record, notes: "Baby towels", allow_web_publish: false }
-        3.times{ create :browseable_package, :with_inventory_record, notes: "Baby car seats" }
-        create :browseable_package, :with_inventory_record, notes: "towels"
+        3.times{ create :package, :with_inventory_record, package_type: plain_type, notes: "Baby towels", allow_web_publish: false }
+        3.times{ create :browseable_package, :with_inventory_record, package_type: plain_type, notes: "Baby car seats" }
+        create :browseable_package, :with_inventory_record, package_type: plain_type, notes: "towels"
         expect(Package.count).to eq(7)
         get :index, params: { "searchText": "towel" }
         expect(response.status).to eq(200)
@@ -372,7 +380,7 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
       it 'fails if the the package_id is wrong' do
         put :move, params: { id: '9999', from: location2.id }
         expect(response.status).to eq(404)
-        expect(error_msg).to match(/^Couldn't find Package with 'id'=9999/)
+        expect(error_msg).to match(/^Couldn't find Package with 'id'="?9999"?/) # Rails 7.1 quotes the id
       end
 
       it 'fails if the quantity is missing' do
@@ -404,7 +412,8 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
             package_params[:item_id] = nil
             post :create, params: { package: package_params }
             expect(response).to have_http_status(:success)
-            package_id = parsed_body['package']['id']
+            # parse each response: the memoized parsed_body would still hold the first request's body
+            package_id = JSON.parse(response.body)['package']['id']
             package = Package.find(package_id)
             expect(package.saleable).to eq(val)
           end
@@ -1012,7 +1021,7 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
     let!(:printer_user) { create :printers_user, user: user, printer: printer_1, tag: 'stock'}
 
     it "returns 400 if package does not exist" do
-      post :print_barcode, params: { package_id: 1, labels:1 }
+      post :print_barcode, params: { package_id: Package.maximum(:id).to_i + 1, labels:1 } # an id no package has
       expect(response.status).to eq(400)
       expect(subject["errors"]).to eq("Package not found with supplied package_id")
     end
@@ -1657,7 +1666,7 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
     it 'performs loss action on package' do
       expect(@package.packages_locations.first.quantity).to eq(20)
 
-      put :register_quantity_change, {
+      put :register_quantity_change,
                           params: {
                             id: @package.id,
                             quantity: 2,
@@ -1665,7 +1674,6 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
                             action_name: "loss",
                             description: "Loss action on Package",
                           }
-                        }
 
       expect(response.status).to eq(200)
       expect(@package.packages_locations.first.quantity).to eq(18)
@@ -1674,7 +1682,7 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
     end
 
     it "performs process action on package" do
-      put :register_quantity_change, {
+      put :register_quantity_change,
         params: {
           id: @package.id,
           quantity: 10,
@@ -1682,7 +1690,6 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
           action_name: "process",
           processing_destination_id: processing_destination.id
         }
-      }
 
       expect(response).to have_http_status(:success)
       expect(@package.package_actions.last.action).to eq('process')
@@ -1691,7 +1698,7 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
 
     context 'when action is not process' do
       it 'should not add ProcessingDestination' do
-        put :register_quantity_change, {
+        put :register_quantity_change,
           params: {
             id: @package.id,
             quantity: 10,
@@ -1700,7 +1707,6 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
             description: "gain action on Package",
             processing_destination_id: processing_destination.id
           }
-        }
 
         expect(@package.package_actions.last.action).to eq('gain')
         expect(@package.package_actions.last.source_type).to be_nil
@@ -1710,7 +1716,7 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
     it "performs gain action on package" do
       expect(@package.packages_locations.first.quantity).to eq(20)
 
-      put :register_quantity_change, {
+      put :register_quantity_change,
             params: {
               id: @package.id,
               quantity: 10,
@@ -1718,7 +1724,6 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
               action_name: "gain",
               description: "gain action on Package",
             }
-          }
 
       expect(response.status).to eq(200)
       expect(@package.packages_locations.first.quantity).to eq(30)
@@ -1727,7 +1732,7 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
     end
 
     it "throws error for unsupported action" do
-      put :register_quantity_change, {
+      put :register_quantity_change,
                           params: {
                             id: @package.id,
                             quantity: 2,
@@ -1735,14 +1740,13 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
                             action_name: "invalid_action",
                             description: "Unsupported action on Package",
                           }
-                        }
 
       expect(response.status).to eq(422)
       expect(parsed_body["error"]).to eq("Action you are trying to perform is not allowed")
     end
 
     it "throws error for invalid quantity" do
-      put :register_quantity_change, {
+      put :register_quantity_change,
                           params: {
                             id: @package.id,
                             quantity: 25,
@@ -1750,7 +1754,6 @@ RSpec.describe Api::V1::PackagesController, type: :controller do
                             action_name: "loss",
                             description: "Loss action on Package",
                           }
-                        }
 
       expect(response.status).to eq(422)
       expect(parsed_body['error']).to eq("The selected quantity (25) is unavailable")

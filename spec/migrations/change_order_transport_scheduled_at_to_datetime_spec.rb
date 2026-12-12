@@ -26,7 +26,8 @@ describe "Migrate OrderTransports to have scheduled_at as DateTime instead of da
 
     expect(type_of('scheduled_at')).to eq('date')
     expect(OrderTransport.count).to eq(1)
-    expect(get_column_for_id('scheduled_at', record_id)).to eq('2018-03-17')
+    # to_s: raw results decode dates to Date objects since Rails 7.2 (postgresql_adapter_decode_dates)
+    expect(get_column_for_id('scheduled_at', record_id).to_s).to eq('2018-03-17')
 
     migration.up
 

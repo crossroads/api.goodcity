@@ -5,7 +5,7 @@ require "rails"
 require "active_model/railtie"
 require "active_job/railtie"
 require "active_record/railtie"
-require "active_storage/engine"
+# require "active_storage/engine"  # unused: no attachments or tables; also removes /rails/active_storage routes
 require "action_controller/railtie"
 require "action_mailer/railtie"
 # require "action_view/railtie"
@@ -19,6 +19,25 @@ Bundler.require(*Rails.groups)
 
 module GoodCityServer
   class Application < Rails::Application
+    # Framework defaults. Until this upgrade the app had no load_defaults at all (Rails 5.0-era behaviour plus
+    # config/initializers/new_framework_defaults_5_2.rb).
+    #
+    # 7.0 notes: SHA256 digests change cache keys/ETags once (cold cache after deploy); partial_inserts = false
+    # means a column must be listed in `ignored_columns` (and deployed) before a migration drops it.
+    config.load_defaults 8.1
+
+    # Deliberately kept legacy defaults (see doc/upgrade/ruby-3.4-rails-8.1.md):
+    #
+    # Requiring every belongs_to would add presence validations to ~140 associations, and legacy (Stockit-era)
+    # rows with null foreign keys would then fail to save. Opt in per association with `optional: false` instead.
+    config.active_record.belongs_to_required_by_default = false
+    # 6.1 defaults deliver_later onto the default queue; config/sidekiq.yml runs a dedicated `mailers` queue.
+    config.action_mailer.deliver_later_queue_name = :mailers
+    # 7.1 would raise when a persisted record is assigned an attr_readonly attribute. The stock app (Ember Data)
+    # sends every belongsTo id when it saves a StocktakeRevision, including the read-only package_id/stocktake_id,
+    # so keep ignoring those writes rather than failing every stocktake count.
+    config.active_record.raise_on_assign_to_attr_readonly = false
+
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration should go into files in config/initializers
     # -- all .rb files in that directory are automatically loaded.
@@ -31,10 +50,10 @@ module GoodCityServer
     # config.i18n.load_path += Dir[Rails.root.join('my', 'locales', '*.{rb,yml}').to_s]
     # config.i18n.default_locale = :de
 
-    config.autoload_paths += %W(#{config.root}/app/models/concerns/operations)
-    config.eager_load_paths << "#{Rails.root}/lib/goodcity/error"
+    # Top-level modules (StockOperations, ...) nested under app/models/concerns; an eager-load root so they are
+    # loaded at boot in production rather than autoloaded on first use.
+    config.eager_load_paths << "#{Rails.root}/app/models/concerns/operations"
     config.eager_load_paths << "#{Rails.root}/lib/classes"
-    config.eager_load_paths << "#{Rails.root}/app/serializers/v2/concerns"
 
     # config.active_record.schema_format = :sql
 
@@ -43,5 +62,10 @@ module GoodCityServer
     config.filter_parameters << :otp_secret_key
 
     config.active_job.queue_adapter = :sidekiq
+
+    # App settings (Twilio, JWT, Hasura, Azure hubs, ...) stay in config/secrets.yml (ERB reading ENV). Rails 7.2
+    # removed Rails.configuration.x.secrets, so load the file as ordinary app config: Rails.configuration.x.secrets.
+    # SECRET_KEY_BASE is read by Rails straight from ENV in deployed environments.
+    config.x.secrets = config_for(:secrets)
   end
 end

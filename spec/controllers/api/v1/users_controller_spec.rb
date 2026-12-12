@@ -59,9 +59,10 @@ RSpec.describe Api::V1::UsersController, type: :controller do
 
     let(:user_1) { create(:user, :charity, first_name: "Jane", last_name: 'Doe') }
     let(:user_2) { create(:user, :charity, first_name: "Jane", last_name: 'Doe') }
-    let(:user_3) { create(:user, :charity, first_name: "John", last_name: 'Doe') }
-    let(:user_4) { create(:user, :charity, first_name: "Foo", last_name: 'Bar') }
-    let(:user_5) { create(:user, :charity, first_name: "Stephen", last_name: 'K') }
+    # Fixed emails: the factory's random FFaker emails can contain the search terms (e.g. "jan"), and email is searched
+    let(:user_3) { create(:user, :charity, first_name: "John", last_name: 'Doe', email: 'user3@example.com') }
+    let(:user_4) { create(:user, :charity, first_name: "Foo", last_name: 'Bar', email: 'user4@example.com') }
+    let(:user_5) { create(:user, :charity, first_name: "Stephen", last_name: 'K', email: 'user5@example.com') }
     let(:user_6) { create(:user, first_name: 'Jango', last_name: 'Charlie') }
     let(:user_7) { create(:user, first_name: nil, last_name: nil, email: 'test@example.com') }
 

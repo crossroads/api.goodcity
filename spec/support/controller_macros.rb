@@ -10,7 +10,7 @@ module ControllerMacros
   def generate_and_set_token(user = nil)
     user ||= create(:user, :with_token)
     User.current_user = user
-    jwt_config = Rails.application.secrets.jwt
+    jwt_config = Rails.configuration.x.secrets.jwt
     payload = create_payload(jwt_config)
     token = JWT.encode(payload, jwt_config[:secret_key], jwt_config[:hmac_sha_algo])
     request.headers['Authorization'] = "Bearer #{token}"

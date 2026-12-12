@@ -70,7 +70,7 @@ module MigrationHelpers
     end
 
     def time(key, value)
-      @attributes[key] = "'#{value.to_s(:db)}'"; self
+      @attributes[key] = "'#{value.to_fs(:db)}'"; self
     end
 
     def timestamps
@@ -101,7 +101,7 @@ module MigrationHelpers
     end
 
     def has_run?
-      table_name  = ActiveRecord::SchemaMigration.table_name
+      table_name  = ActiveRecord::Base.schema_migrations_table_name
       query       = "SELECT version FROM %s WHERE version = '%s'" % [table_name, @version]
       ActiveRecord::Base.connection.execute(query).any?
     end

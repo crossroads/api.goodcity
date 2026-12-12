@@ -30,9 +30,14 @@ module OrderCodeGenerator
       else
         detail_type
       end
-      prefix_length = self.prefix_for(detail_type).length + 1
-      result = Order.where(detail_type: order_type_filter).where("SUBSTRING(orders.code, ?) ~ '^\\d+$'", prefix_length).
-        maximum(Arel.sql("CAST(SUBSTRING(orders.code, #{prefix_length}) AS INTEGER)"))
+      # 1-based start of the numeric suffix. Interpolated, not bound: since Rails 7.2 a `?` placeholder reaches
+      # PostgreSQL as an untyped bind parameter, and SUBSTRING(text, unknown) then resolves to the regex form
+      # substring(text, pattern), so MAX() silently returned the wrong value and codes were reused.
+      # Derived from fixed prefixes only, never user input. (Same fix as Ben Tillman's upgrade/rails-8.1.)
+      start = Integer(self.prefix_for(detail_type).length + 1)
+      result = Order.where(detail_type: order_type_filter).
+        where(Arel.sql("SUBSTRING(orders.code, #{start}) ~ '^[0-9]+$'")).
+        maximum(Arel.sql("CAST(SUBSTRING(orders.code, #{start}) AS INTEGER)"))
       (result || 0) + 1
     end
 

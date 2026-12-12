@@ -123,7 +123,7 @@ module Api
         * 401 - unauthorized
       EOS
       def index
-        records = paginate(@shareables)
+        records = paginate(@shareables.order(id: :asc)) # stable page boundaries (adapted from Ben Tillman's upgrade/rails-8.1)
         records = records.of_type(params[:resource_type])                      if params[:resource_type].present?
         records = records.where(resource_id: params[:resource_id].split(','))  if params[:resource_id].present?
 

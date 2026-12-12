@@ -21,7 +21,10 @@ class Stocktake < ApplicationRecord
     ])
   }
 
-  alias_attribute :revisions, :stocktake_revisions
+  # Shorthand for the association (alias_attribute on associations is deprecated in Rails 7.1, removed in 7.2)
+  def revisions
+    stocktake_revisions
+  end
 
   # ---------------------
   # Live updates

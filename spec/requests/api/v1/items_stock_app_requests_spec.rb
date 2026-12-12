@@ -16,13 +16,13 @@ require 'rails_helper'
 #     per_page=10, page, associated_package_types_for, storage_type_name, states (the API doesn't read `states`).
 RSpec.describe 'GET /api/v1/items: the stock app\'s own requests', type: :request do
   def role_user(role_name)
-    permissions = YAML.load_file(Rails.root.join('db', 'permissions_roles.yml'))[role_name].flatten
+    permissions = YAML.load_file(Rails.root.join('db', 'permissions_roles.yml'), aliases: true)[role_name].flatten
     role = create("#{role_name.parameterize.underscore}_role", :with_permissions, permissions: permissions)
     create(:user).tap { |u| create(:user_role, user: u, role: role) }
   end
 
   def headers_for(user, app)
-    jwt = Rails.application.secrets.jwt
+    jwt = Rails.configuration.x.secrets.jwt
     payload = { iss: jwt[:issuer], exp: 14.days.from_now.to_i, user_id: user.id, iat: Time.current.to_i }
     { 'Authorization' => "Bearer #{JWT.encode(payload, jwt[:secret_key], jwt[:hmac_sha_algo])}",
       'X-GOODCITY-APP-NAME' => app, 'Accept-Language' => 'en' }

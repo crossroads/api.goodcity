@@ -72,7 +72,7 @@ module Api
 
       def delete_cloudinary_image
         ImageCleanupJob.perform_later(params["cloudinary_id"])
-        render nothing: true, status: 204
+        head :no_content
       end
 
       private
@@ -87,7 +87,7 @@ module Api
       end
 
       def cloudinary_config
-        Rails.application.secrets.cloudinary
+        Rails.configuration.x.secrets.cloudinary
       end
 
       def image_params

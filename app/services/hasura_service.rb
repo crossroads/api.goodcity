@@ -37,7 +37,7 @@ class HasuraService
     end
 
     def jwt_config
-      Rails.application.secrets.hasura
+      Rails.configuration.x.secrets.hasura
     end
   end
 end

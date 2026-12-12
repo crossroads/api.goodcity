@@ -229,6 +229,11 @@ storage_types.each do |storage_type|
   StorageType.where(name: storage_type["name"]).first_or_create(storage_type)
 end
 
+# Processing Destinations (production's two; the "process" stock action records one as its source)
+["Processing dept", "Boutique"].each do |name|
+  ProcessingDestination.find_or_create_by(name: name)
+end
+
 # Create PackageCategories
 PackageCategoryImporter.import
 
@@ -245,7 +250,7 @@ roles.each do |role_name, attrs|
 end
 
 # Permission and Role mappings
-permissions_roles = YAML.load_file("#{Rails.root}/db/permissions_roles.yml")
+permissions_roles = YAML.load_file("#{Rails.root}/db/permissions_roles.yml", aliases: true)
 permissions_roles.each_pair do |role_name, permission_names|
   permission_names.flatten!
   if (role = Role.where(name: role_name).first_or_create)

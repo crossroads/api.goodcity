@@ -29,7 +29,7 @@ module AutoFavourite
     relations.each do |name|
       rel = try(name)
       if rel.present?
-        foreign_key = _reflections[name].foreign_key
+        foreign_key = self.class.reflect_on_association(name).foreign_key
         UserFavourite.add_user_favourite(rel) if send("saved_change_to_#{foreign_key}?")
       end
     end

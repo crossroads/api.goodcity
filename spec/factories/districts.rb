@@ -12,7 +12,10 @@ FactoryBot.define do
     #   from the DB if exists whilst also applying our custom attributes
     # https://dev.to/jooeycheng/factorybot-findorcreateby-3h8k
     to_create do |instance|
-      instance.id = District.where(name_en: instance.name_en).first_or_create(instance.attributes).id
+      record = District.where(name_en: instance.name_en).first_or_create(instance.attributes)
+      instance.id = record.id
+      # An existing district keeps its own territory; mirror it so the in-memory object matches the stored row
+      instance.territory = record.territory
       instance.instance_variable_set('@new_record', false) # could use reload instead
     end
 

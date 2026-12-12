@@ -15,9 +15,9 @@ WebMock.disable_net_connect!
 
 # When running tests using bin/rspec (Spring), the Rails env is preloaded and stored.
 # This means any secrets.yml variables that use ENV data will collect the development
-# env INSTEAD of support/env file that is loaded above. To fix this, we clear the Rails
-# secrets cache and force it to reload here every time that rspec or bin/rspec is run.
-Rails.application.instance_variable_set('@secrets', nil)
+# env INSTEAD of support/env file that is loaded above. To fix this, reload the
+# secrets every time that rspec or bin/rspec is run.
+Rails.configuration.x.secrets = Rails.application.config_for(:secrets)
 
 # Requires supporting ruby files with custom matchers and macros, etc, in
 # spec/support/ and its subdirectories. Files matching `spec/**/*_spec.rb` are
@@ -33,6 +33,18 @@ Dir[Rails.root.join("spec/support/**/*.rb")].each { |f| require f }
 ActiveRecord::Migration.maintain_test_schema!
 
 RSpec.configure do |config|
+  # ApplicationController sets I18n.locale from Accept-Language and never resets it; without this a zh-tw controller
+  # spec leaks its locale into whichever examples run next.
+  config.before(:each) { I18n.locale = I18n.default_locale }
+  # Never let a frozen/travelled clock leak into later examples (some specs freeze without returning).
+  config.after(:each) { Timecop.return }
+
+  # The :test queue adapter (config/environments/test.rb) keeps jobs in memory; start every example with empty queues.
+  config.before(:each) do
+    ActiveJob::Base.queue_adapter.enqueued_jobs.clear
+    ActiveJob::Base.queue_adapter.performed_jobs.clear
+  end
+
   Kernel.srand 852
 
   config.include ControllerMacros, type: :controller
