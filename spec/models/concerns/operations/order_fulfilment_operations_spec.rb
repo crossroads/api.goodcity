@@ -187,8 +187,7 @@ context OrderFulfilmentOperations do
     # Two staff dispatching the same line at once: each request loads the
     # orders_package before taking the package lock, so the second one holds a
     # stale copy that still says "designated, 0 dispatched". A second designated
-    # line on the package keeps designated_quantity from going negative, which
-    # is what let the duplicate through in production (GC-29093, 2026-11-05).
+    # line on the package keeps designated_quantity from going negative.
     describe 'concurrent dispatch of the same orders_package' do
       let(:order) { create(:order, state: 'dispatching') }
       let(:other_order) { create(:order, state: 'dispatching') }
