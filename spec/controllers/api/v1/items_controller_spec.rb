@@ -74,6 +74,22 @@ RSpec.describe Api::V1::ItemsController, type: :controller do
       offer.reload
       expect(offer.state).to eq('under_review')
     end
+
+    it 'refuses to delete an item whose package is inventorized, leaving its stock intact' do
+      offer = create :offer, created_by: user, state: 'receiving'
+      item = create :item, offer: offer, state: 'accepted'
+      create :item, offer: offer, state: 'accepted'
+      package = create :package, :with_inventory_number, item: item, state: 'received', received_quantity: 2
+      Package::Operations.inventorize(package, create(:location))
+
+      delete :destroy, params: { id: item.id }
+
+      expect(response.status).to eq(422)
+      expect(response.body).to include(I18n.t('package.cannot_delete_inventorized'))
+      expect(Item.find_by(id: item.id)).to be_present
+      expect(package.reload.on_hand_quantity).to eq(2)
+      expect(PackagesLocation.where(package: package).sum(:quantity)).to eq(2)
+    end
   end
 
   describe "POST item/1" do

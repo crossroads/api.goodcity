@@ -87,6 +87,46 @@ RSpec.describe Item, type: :model do
         item.remove
       }.to change(Item, :count).by(-1)
     end
+
+    context "when one of its packages is inventorized" do
+      let(:item)     { create :item, state: "accepted" }
+      let(:location) { create :location }
+      let!(:package) do
+        create(:package, :with_inventory_number, item: item, state: "received", received_quantity: 2).tap do |pkg|
+          Package::Operations.inventorize(pkg, location)
+        end
+      end
+
+      it "raises an InventorizedPackageError" do
+        expect { item.remove }.to raise_error(Goodcity::InventorizedPackageError)
+      end
+
+      it "deletes neither the item nor the package" do
+        expect { item.remove rescue nil }.not_to change { [Item.count, Package.count] }
+      end
+
+      it "leaves the package's stock untouched" do
+        expect { item.remove rescue nil }.not_to change {
+          [PackagesInventory.where(package: package).count, PackagesLocation.where(package: package).pluck(:location_id, :quantity)]
+        }
+        expect(PackagesInventory::Computer.package_quantity(package)).to eq(2)
+      end
+    end
+
+    context "when its packages were inventorized and later uninventorized" do
+      let(:item) { create :item, state: "accepted" }
+      let!(:package) do
+        create(:package, :with_inventory_number, item: item, state: "received", received_quantity: 2).tap do |pkg|
+          Package::Operations.inventorize(pkg, create(:location))
+          Package::Operations.uninventorize(pkg)
+        end
+      end
+
+      it "soft-deletes the item and package" do
+        expect { item.remove }.to change(Item.only_deleted, :count).by(1)
+        expect(Package.only_deleted).to include(package)
+      end
+    end
   end
 
   describe "#send_reject_message" do
