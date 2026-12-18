@@ -183,6 +183,41 @@ context OrderFulfilmentOperations do
         }.to change { scheduled_order.reload.state }.from("awaiting_dispatch").to("dispatching")
       end
     end
+
+    # Two staff dispatching the same line at once: each request loads the
+    # orders_package before taking the package lock, so the second one holds a
+    # stale copy that still says "designated, 0 dispatched". A second designated
+    # line on the package keeps designated_quantity from going negative, which
+    # is what let the duplicate through in production (GC-29093, 2026-11-05).
+    describe 'concurrent dispatch of the same orders_package' do
+      let(:order) { create(:order, state: 'dispatching') }
+      let(:other_order) { create(:order, state: 'dispatching') }
+      let!(:orders_package) { create(:orders_package, :with_state_designated, order: order, package: pkg, quantity: 1) }
+      let!(:other_orders_package) { create(:orders_package, :with_state_designated, order: other_order, package: pkg, quantity: 1) }
+
+      let!(:first_request_copy) { OrdersPackage.find(orders_package.id) }
+      let!(:second_request_copy) { OrdersPackage.find(orders_package.id) }
+
+      before do
+        subject::Operations::dispatch(first_request_copy, from_location: location, quantity: 1)
+      end
+
+      it 'rejects the second dispatch made from a stale copy' do
+        expect {
+          subject::Operations::dispatch(second_request_copy, from_location: location, quantity: 1)
+        }.to raise_error(Goodcity::OperationsError)
+      end
+
+      it 'records the line as dispatched only once' do
+        begin
+          subject::Operations::dispatch(second_request_copy, from_location: location, quantity: 1)
+        rescue Goodcity::OperationsError
+        end
+
+        expect(PackagesInventory::Computer.dispatched_quantity(orders_package: orders_package)).to eq(1)
+        expect(pkg.reload.designated_quantity).to eq(1)
+      end
+    end
   end
 
   describe 'Undispatching an orders_package' do
