@@ -76,6 +76,9 @@ module OrderFulfilmentOperations
       quantity = quantity.to_i
 
       package.inventory_lock do
+        # The caller loaded ord_pkg before we held the lock; a concurrent
+        # dispatch may have changed its state and dispatched_quantity since.
+        ord_pkg.reload
 
         raise Goodcity::ActionNotAllowedError.with_translation("orders_package.exceed_dispatch_quantity") if quantity > (ord_pkg.quantity - ord_pkg.dispatched_quantity)
 
