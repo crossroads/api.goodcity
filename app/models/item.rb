@@ -98,7 +98,11 @@ class Item < ApplicationRecord
     offer.reviewed_by || offer.assign_reviewer(User.current_user)
   end
 
+  # Destroying an item cascades to its packages, and destroying a package hard-deletes its
+  # packages_locations, which the legacy sync turns into an unmatched 'move' out of stock.
+  # Inventorized packages must be uninventorized first, as DELETE /packages/:id already requires.
   def remove
+    raise Goodcity::InventorizedPackageError if packages.any? { |pkg| PackagesInventory.inventorized?(pkg) }
     need_to_persist? ? self.destroy : self.really_destroy!
   end
 
