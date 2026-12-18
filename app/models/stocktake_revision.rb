@@ -45,6 +45,35 @@ class StocktakeRevision < ApplicationRecord
       .update_all(dirty: true)
   end
 
+  watch [OrdersPackage], on: [:update, :destroy] do |orders_package, event|
+    #
+    # A revision's warning is the error recorded by the last failed stocktake commit (e.g. "please undesignate
+    # first"). Nothing re-evaluates it afterwards, so once the package's designations change the warning is stale.
+    # Clear it; the next commit re-validates every revision and records a fresh warning if the problem remains.
+    #
+    next unless event == :destroy || orders_package.saved_change_to_state? || orders_package.saved_change_to_quantity?
+
+    StocktakeRevision.clear_warnings_for_package(orders_package.package_id)
+  end
+
+  def self.clear_warnings_for_package(package_id)
+    revisions = StocktakeRevision
+      .joins(:stocktake)
+      .where(stocktakes: { state: 'open' })
+      .where(state: 'pending', package_id: package_id)
+      .where.not(warning: [nil, ''])
+      .to_a
+
+    revisions.each do |revision|
+      # update_columns, not update: the before_save hook would otherwise reset the dirty flag and silently
+      # drop a pending re-count
+      revision.update_columns(warning: '')
+      revision.push_changes
+    end
+
+    revisions.map(&:stocktake).uniq.each(&:compute_counters!)
+  end
+
   # ---------------------
   # Hook methods
   # ---------------------

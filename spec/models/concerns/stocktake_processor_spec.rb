@@ -133,6 +133,22 @@ context StocktakeProcessor do
         expect(stocktake_revision.reload.warning).to match(/please undesignate first/)
       end
 
+      it 'clears the warning once the designation is cancelled, and the stocktake can then be processed' do
+        stocktake_revision = StocktakeRevision.find_by(package: package_2)
+        subject.process_stocktake(stocktake.reload)
+        expect(stocktake_revision.reload.warning).to match(/please undesignate first/)
+        expect(stocktake.reload.warnings).to eq(1)
+
+        OrdersPackage.find_by(package: package_2).cancel
+
+        expect(stocktake_revision.reload.warning).to eq('')
+        expect(stocktake.reload.warnings).to eq(0)
+
+        errors = subject.process_stocktake(stocktake.reload)
+        expect(errors).to be_empty
+        expect(stocktake.reload.state).to eq('closed')
+      end
+
       it 'restores the state back to open' do
         expect(stocktake).to receive(:start_processing).ordered.and_call_original
         expect(stocktake).to receive(:reopen).ordered.and_call_original
